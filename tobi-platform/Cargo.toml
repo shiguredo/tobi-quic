@@ -1,0 +1,41 @@
+[package]
+name = "tobi_platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Tokio-based I/O driver for tobi-quic"
+readme = "README.md"
+license.workspace = true
+
+[dependencies]
+# パケット保護とトークン生成の暗号処理に使う
+aws-lc-rs = { workspace = true }
+# TLS ハンドシェイク状態の保持に使う
+rustls = { workspace = true }
+# UDP socket の作成 (SO_REUSEPORT / IPV6_V6ONLY) と
+# sendmsg / recvmsg の MsgHdr 構築に使う
+socket2 = { version = "0.6", features = ["all"] }
+# パケット型や CID などの基本型に使う
+tobi_core = { workspace = true }
+# Stateless Reset パケットの生成に使う (RFC 9000 Section 10.3)
+tobi_crypto = { workspace = true }
+# qlog イベントの受け渡しに使う
+tobi_qlog = { workspace = true }
+# TLS セッションの生成と QUIC バージョン別チケットの保存に使う
+tobi_rustls = { workspace = true }
+# Sans I/O transport を I/O 層へ接続するために使う
+tobi_transport = { workspace = true }
+# 非同期 UDP I/O と timer 駆動に使う
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "sync", "time"] }
+# 構造化ログ出力に使う
+tracing = { workspace = true }
+# Retry トークン鍵のメモリ上ゼロ化に使う
+zeroize = { workspace = true, features = ["derive"] }
+
+[target."cfg(unix)".dependencies]
+# IP_PKTINFO / IPV6_PKTINFO の cmsg 操作と UDP ソケットオプションに使う
+libc = "0.2"
+
+[target."cfg(windows)".dependencies]
+# Winsock の断片化禁止、UDP のエラーコード、リンクローカルの scope ID に使う
+windows-sys = { version = "0.101", features = ["Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock"] }
